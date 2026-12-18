@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kushal's profile and examples of work with HTML, CSS, and JavaScript.">
+  <title>Kushal · Frontend Developer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f6f4ef;
+      --card: #fff;
+      --text: #1f2927;
+      --muted: #4d605a;
+      --accent: #0f6b5d;
+      --on-accent: #fff;
+      --line: #dce3dd;
+      --control-line: #899d94;
+      --dot: #dadfd6;
+      --cover-start: #e7eee6;
+      --cover-end: #c9dfd3;
+      --cover-line: #8fb6a7;
+      --example: #eff5f0;
+      --shadow: #23362a20;
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #161a1a;
+      --card: #222929;
+      --text: #f2f5f3;
+      --muted: #bacbc3;
+      --accent: #79d9bf;
+      --on-accent: #132b24;
+      --line: #364943;
+      --control-line: #748980;
+      --dot: #2d3b37;
+      --cover-start: #253833;
+      --cover-end: #30564a;
+      --cover-line: #528575;
+      --example: #283c36;
+      --shadow: #0005;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: clamp(16px, 5vw, 56px);
+      background: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1px) 0 0 / 20px 20px,
+        var(--page);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    main {
+      width: min(100%, 36rem);
+      min-width: 0;
+    }
+
+    .profile-card {
+      --gutter: clamp(20px, 6vw, 40px);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--card);
+      box-shadow: 0 22px 50px -16px var(--shadow), 0 4px 12px -8px var(--shadow);
+    }
+
+    .cover {
+      position: relative;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      min-height: clamp(116px, 24vw, 148px);
+      overflow: hidden;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(120deg, var(--cover-start), var(--cover-end));
+    }
+
+    .cover::before {
+      position: absolute;
+      inset: 0;
+      background: repeating-radial-gradient(ellipse at 73% 120%, transparent 0 19px,
+        var(--cover-line) 20px 21px, transparent 22px 34px);
+      opacity: .6;
+      pointer-events: none;
+      content: "";
+    }
+
+    button {
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--control-line);
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+      font-size: .875rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: var(--example);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .theme-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 100px;
+    }
+
+    .theme-icon {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      box-shadow: inset 4px -3px 0 var(--accent);
+    }
+
+    [data-theme="dark"] .theme-icon {
+      border: 2px solid var(--accent);
+      box-shadow: none;
+    }
+
+    .profile-content {
+      position: relative;
+      padding: 0 var(--gutter) var(--gutter);
+    }
+
+    .monogram {
+      display: grid;
+      width: 74px;
+      aspect-ratio: 1;
+      place-items: center;
+      margin-top: -37px;
+      margin-bottom: 15px;
+      border: 4px solid var(--card);
+      border-radius: 19px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-family: Georgia, serif;
+      font-size: 2.125rem;
+      line-height: 1;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(2.625rem, 8vw, 3.75rem);
+      font-weight: 400;
+      line-height: 1.04;
+      letter-spacing: -.05em;
+    }
+
+    .role {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 1.0625rem;
+      font-weight: 550;
+    }
+
+    .skills {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .skills h2 {
+      margin-bottom: 12px;
+      font-size: .9375rem;
+    }
+
+    .skill-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-buttons button[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .skill-example {
+      min-height: 114px;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-inline-start: 3px solid var(--accent);
+      border-radius: 4px 10px 10px 4px;
+      background: var(--example);
+    }
+
+    .skill-example h3 {
+      margin-bottom: 4px;
+      font-size: .9375rem;
+    }
+
+    .skill-example p {
+      color: var(--muted);
+      font-size: .9375rem;
+    }
+  </style>
+  <script>
+    // Apply the saved theme before the page paints. Storage can be unavailable for local files.
+    try {
+      if (localStorage.getItem('profile-card-theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {
+      // The theme button still works for the current page view.
+    }
+  </script>
+</head>
+<body>
+  <main>
+    <article class="profile-card" aria-labelledby="profile-name">
+      <header class="cover">
+        <button class="theme-toggle" type="button">
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span id="theme-label">Dark mode</span>
+        </button>
+      </header>
+
+      <div class="profile-content">
+        <div class="monogram" aria-hidden="true">K</div>
+        <h1 id="profile-name">Kushal</h1>
+        <p class="role">Frontend Developer</p>
+
+        <section class="skills" aria-labelledby="skills-heading">
+          <h2 id="skills-heading">Technical skills</h2>
+          <div class="skill-buttons" role="group" aria-labelledby="skills-heading">
+            <button type="button" data-skill="html" aria-pressed="true" aria-controls="skill-example">HTML</button>
+            <button type="button" data-skill="css" aria-pressed="false" aria-controls="skill-example">CSS</button>
+            <button type="button" data-skill="javascript" aria-pressed="false" aria-controls="skill-example">JavaScript</button>
+          </div>
+
+          <div class="skill-example" id="skill-example" aria-live="polite" aria-atomic="true">
+            <h3 id="example-title"></h3>
+            <p id="example-description"></p>
+          </div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    const themeButton = document.querySelector('.theme-toggle');
+    const themeLabel = document.querySelector('#theme-label');
+
+    function updateThemeLabel() {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      themeLabel.textContent = isDark ? 'Light mode' : 'Dark mode';
+    }
+
+    themeButton.addEventListener('click', () => {
+      const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = theme;
+      updateThemeLabel();
+
+      try {
+        localStorage.setItem('profile-card-theme', theme);
+      } catch {
+        // The theme has already changed for the current page view.
+      }
+    });
+
+    updateThemeLabel();
+
+    // Replace these sample examples with your own before submitting.
+    const examples = {
+      html: {
+        title: 'An accessible sign-up form',
+        description: 'Used semantic HTML and explicit labels so every field had a clear purpose and could be reached by keyboard.'
+      },
+      css: {
+        title: 'A responsive event page',
+        description: 'Built a layout that adapts from a single column on phones to side-by-side content on larger screens.'
+      },
+      javascript: {
+        title: 'Inline feedback for sign-ups',
+        description: 'Added validation that tells visitors which field needs attention and how to fix it before submitting.'
+      }
+    };
+
+    const skillButtons = document.querySelectorAll('[data-skill]');
+    const exampleTitle = document.querySelector('#example-title');
+    const exampleDescription = document.querySelector('#example-description');
+
+    function selectSkill(selectedButton) {
+      for (const button of skillButtons) {
+        button.setAttribute('aria-pressed', String(button === selectedButton));
+      }
+
+      const example = examples[selectedButton.dataset.skill];
+      exampleTitle.textContent = example.title;
+      exampleDescription.textContent = example.description;
+    }
+
+    for (const button of skillButtons) {
+      button.addEventListener('click', () => selectSkill(button));
+    }
+
+    selectSkill(skillButtons[0]);
+  </script>
+</body>
+</html>
