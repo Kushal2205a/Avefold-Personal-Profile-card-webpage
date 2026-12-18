@@ -15,26 +15,20 @@
     }
   </script>
   <style>
-    @property --reveal-radius {
-      syntax: "<length>";
-      inherits: false;
-      initial-value: 0px;
-    }
-
     :root, .theme-preview {
       color-scheme: light;
       --page: #efeeeb;
       --card: #fffefa;
       --ink: #202022;
       --muted: #54545a;
-      --line: #dddcd7;
+      --card-edge: #222224;
       --tag: #efeeea;
       --portrait: #e7e6e3;
       --portrait-ink: #68686e;
-      --switch-track: #deddda;
-      --switch-line: #77777a;
-      --switch-thumb: #fffefa;
-      --switch-ink: #34343a;
+      --switch-track: #e8ddc4;
+      --switch-line: #665b47;
+      --switch-thumb: #fffaed;
+      --switch-ink: #8a5100;
       --focus: #424247;
       --sky-top: #546991;
       --sky-mid: #a2b0d0;
@@ -42,7 +36,6 @@
       --sun: #ffe3c1;
       --far-ridge: #777f9f;
       --near-ridge: #3c4c70;
-      background-color: var(--page);
       color: var(--ink);
     }
 
@@ -52,7 +45,7 @@
       --card: #222224;
       --ink: #f5f4f1;
       --muted: #c2c1c4;
-      --line: #39393d;
+      --card-edge: #fffefa;
       --tag: #333336;
       --portrait: #3a3a3e;
       --portrait-ink: #c4c2c8;
@@ -70,6 +63,10 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
+
+    :root, body {
+      background-color: var(--page);
+    }
 
     body {
       margin: 0;
@@ -91,7 +88,7 @@
 
     .profile-card {
       overflow: hidden;
-      border: 1px solid var(--line);
+      border: 1px solid var(--card-edge);
       border-radius: 1.125rem;
       background-color: var(--card);
       color: var(--ink);
@@ -181,11 +178,10 @@
     }
 
     .bio {
-      max-width: 33ch;
+      max-inline-size: 40ch;
       margin: .8rem auto 0;
       color: var(--muted);
       font-size: .9375rem;
-      text-wrap: balance;
     }
 
     .skills {
@@ -219,17 +215,15 @@
     }
 
     .theme-toggle {
-      display: inline-flex;
-      align-items: center;
+      display: grid;
+      place-items: center;
       justify-self: end;
-      gap: .5rem;
+      min-width: 56px;
       min-height: 44px;
-      padding: 0 .25rem;
+      padding: 0;
       border: 0;
-      border-radius: .5rem;
+      border-radius: 999px;
       background: transparent;
-      color: var(--muted);
-      font: 600 .8125rem/1.2 system-ui, sans-serif;
       cursor: pointer;
     }
 
@@ -241,9 +235,9 @@
     .switch-track {
       display: flex;
       align-items: center;
-      width: 42px;
-      height: 24px;
-      padding: 2px;
+      width: 56px;
+      height: 30px;
+      padding: 3px;
       border: 1px solid var(--switch-line);
       border-radius: 999px;
       background-color: var(--switch-track);
@@ -251,8 +245,8 @@
 
     .switch-thumb {
       position: relative;
-      width: 18px;
-      height: 18px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background-color: var(--switch-thumb);
       color: var(--switch-ink);
@@ -261,38 +255,36 @@
     .switch-thumb::before {
       position: absolute;
       inset: 4px;
-      border: 1.5px dotted currentColor;
       border-radius: 50%;
-      background: radial-gradient(circle, currentColor 2px, transparent 2.5px);
+      background:
+        radial-gradient(circle, #f6be3f 0 2.6px, currentColor 2.7px 3.8px, transparent 3.9px),
+        linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+        linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+        linear-gradient(45deg, transparent 45%, currentColor 46% 54%, transparent 55%) center / 10px 10px no-repeat,
+        linear-gradient(-45deg, transparent 45%, currentColor 46% 54%, transparent 55%) center / 10px 10px no-repeat;
       content: "";
     }
 
-    [data-theme="dark"] .switch-thumb { transform: translateX(18px); }
+    [data-theme="dark"] .switch-thumb { transform: translateX(26px); }
 
     [data-theme="dark"] .switch-thumb::before {
-      border: 0;
       background: none;
-      box-shadow: inset 3px -2px currentColor;
+      box-shadow: inset 4px -2px currentColor;
     }
 
     .theme-preview {
       position: fixed;
       z-index: 1;
-      inset: 0 auto 0 0;
+      inset: 0;
       overflow: hidden;
+      background-color: var(--page);
       pointer-events: none;
-    }
-
-    .theme-preview.soft-edge {
-      mask-image: radial-gradient(circle at 100% 0,
-        black calc(var(--reveal-radius) - 1.25rem), transparent var(--reveal-radius));
     }
   </style>
 </head>
 <body>
   <main class="profile-page">
-    <button class="theme-toggle" type="button" role="switch" aria-checked="false">
-      Dark mode
+    <button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false">
       <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
     </button>
 
@@ -326,85 +318,95 @@
     const root = document.documentElement;
     const profilePage = document.querySelector('.profile-page');
     const themeButton = profilePage.querySelector('.theme-toggle');
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    let finishReveal;
+    let selectedTheme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+    let activeReveal;
 
-    function applyTheme(theme) {
-      root.dataset.theme = theme;
-      themeButton.setAttribute('aria-checked', String(theme === 'dark'));
+    function updateSwitch() {
+      themeButton.setAttribute('aria-checked', String(selectedTheme === 'dark'));
+    }
 
+    function rememberTheme() {
       try {
-        localStorage.setItem('profile-card-theme', theme);
+        localStorage.setItem('profile-card-theme', selectedTheme);
       } catch {
         // The theme remains active for the current page view.
       }
     }
 
-    function revealTheme(theme) {
-      // Reveal the entire next palette together, including the banner gradients.
+    function finishReveal() {
+      if (!activeReveal) return;
+
+      const { preview, animation } = activeReveal;
+      activeReveal = undefined;
+      root.dataset.theme = selectedTheme;
+      animation.cancel();
+      preview.remove();
+    }
+
+    function alignPreview() {
+      if (activeReveal) {
+        activeReveal.copy.style.transform = 'translateY(' + (-window.scrollY) + 'px)';
+      }
+    }
+
+    function revealTheme() {
+      // The fixed dark layer paints the viewport; the copy keeps the card aligned with the page.
       const preview = document.createElement('div');
       preview.className = 'theme-preview';
-      preview.dataset.theme = theme;
+      preview.dataset.theme = 'dark';
       preview.setAttribute('aria-hidden', 'true');
       preview.setAttribute('inert', '');
-      preview.style.width = root.clientWidth + 'px';
 
       const copy = profilePage.cloneNode(true);
       copy.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
       const previewSwitch = copy.querySelector('.theme-toggle');
       previewSwitch.tabIndex = -1;
       previewSwitch.toggleAttribute('data-focus', themeButton.matches(':focus-visible'));
-      copy.style.transform = 'translateY(' + (-window.scrollY) + 'px)';
       preview.append(copy);
       document.body.append(preview);
 
-      const radius = Math.ceil(Math.hypot(preview.offsetWidth, preview.offsetHeight)) + 24;
-      let keyframes;
+      // A CSS circle with a radius of 142% reaches the opposite corner at any aspect ratio.
+      const animation = preview.animate([
+        { clipPath: 'circle(0% at 100% 0%)' },
+        { clipPath: 'circle(142% at 100% 0%)' }
+      ], { duration: 760, easing: 'ease-in-out', fill: 'both' });
 
-      if (CSS.supports('mask-image', 'radial-gradient(black, transparent)') &&
-          typeof CSS.registerProperty === 'function') {
-        preview.classList.add('soft-edge');
-        keyframes = [{ '--reveal-radius': '0px' }, { '--reveal-radius': radius + 'px' }];
-      } else {
-        keyframes = [
-          { clipPath: 'circle(0px at 100% 0)' },
-          { clipPath: 'circle(' + radius + 'px at 100% 0)' }
-        ];
+      if (selectedTheme === 'light') {
+        animation.currentTime = animation.effect.getTiming().duration;
+        animation.reverse();
       }
 
-      const animation = preview.animate(keyframes, {
-        duration: 600,
-        easing: 'cubic-bezier(.3, .06, .25, 1)',
-        fill: 'both'
-      });
-
-      finishReveal = () => {
-        applyTheme(theme);
-        preview.remove();
-        animation.cancel();
-        finishReveal = undefined;
+      activeReveal = { preview, copy, animation };
+      alignPreview();
+      root.dataset.theme = 'light';
+      animation.onfinish = () => {
+        if (activeReveal?.animation === animation && animation.playState === 'finished') {
+          finishReveal();
+        }
       };
-
-      animation.onfinish = finishReveal;
     }
 
-    themeButton.setAttribute('aria-checked', String(root.dataset.theme === 'dark'));
+    updateSwitch();
     themeButton.addEventListener('click', () => {
-      finishReveal?.();
-      const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      selectedTheme = selectedTheme === 'dark' ? 'light' : 'dark';
+      updateSwitch();
+      rememberTheme();
 
-      if (reducedMotion.matches || typeof profilePage.animate !== 'function' ||
+      if (typeof profilePage.animate !== 'function' ||
           !CSS.supports('clip-path', 'circle(0px at 100% 0)')) {
-        applyTheme(theme);
+        finishReveal();
+        root.dataset.theme = selectedTheme;
         return;
       }
 
-      revealTheme(theme);
+      if (activeReveal) {
+        activeReveal.animation.reverse();
+      } else {
+        revealTheme();
+      }
     });
 
-    window.addEventListener('resize', () => finishReveal?.());
-    window.addEventListener('scroll', () => finishReveal?.(), { passive: true });
-    reducedMotion.addEventListener('change', () => finishReveal?.());
+    window.addEventListener('scroll', alignPreview, { passive: true });
   </script>
 </body>
 </html>
